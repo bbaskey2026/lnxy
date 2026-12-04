@@ -1,9 +1,93 @@
 [
   {
-    "id": "0fdc6b1f-1766-489c-9e79-d66b8e0175e6",
-    "userId": "0ad2df56-3d23-4487-be7d-52acd42562f5",
-    "courseId": "459c52e8-7733-46ae-bf5b-3f43d7757deb",
+    "id": "915b1a1d-66e5-4d17-a012-1ad3b5381670",
+    "userId": "8e743dff-1b0b-4128-94c8-5d573ed43d94",
+    "courseId": "c01-ssc-cgl-foundation",
+    "progress": 68,
+    "enrolledAt": "2026-11-25T03:50:53.407Z"
+  },
+  {
+    "id": "9f9afabb-9ff2-42ff-ad58-f2ce8db4d1b9",
+    "userId": "8e743dff-1b0b-4128-94c8-5d573ed43d94",
+    "courseId": "c03-banking-ibps-po",
+    "progress": 42,
+    "enrolledAt": "2026-11-22T03:50:53.407Z"
+  },
+  {
+    "id": "2420775b-af92-4dcc-ad5d-aa422f3067db",
+    "userId": "8e743dff-1b0b-4128-94c8-5d573ed43d94",
+    "courseId": "c06-odisha-osssc-ri",
+    "progress": 85,
+    "enrolledAt": "2026-11-19T03:50:53.407Z"
+  },
+  {
+    "id": "743a8121-5078-4d4b-b15d-ae117d03b17c",
+    "userId": "8e743dff-1b0b-4128-94c8-5d573ed43d94",
+    "courseId": "c07-odisha-opsc-oas",
+    "progress": 20,
+    "enrolledAt": "2026-11-16T03:50:53.407Z"
+  },
+  {
+    "id": "2691d66b-914d-4c36-9d1d-a3645a9d9e45",
+    "userId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "courseId": "c01-ssc-cgl-foundation",
+    "progress": 42,
+    "enrolledAt": "2026-11-25T03:50:53.407Z"
+  },
+  {
+    "id": "eb47e429-a61b-4c77-8869-077d095f6f04",
+    "userId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "courseId": "c03-banking-ibps-po",
+    "progress": 85,
+    "enrolledAt": "2026-11-22T03:50:53.408Z"
+  },
+  {
+    "id": "ecc99f89-6e00-4eca-8945-20c25f26f372",
+    "userId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "courseId": "c06-odisha-osssc-ri",
+    "progress": 20,
+    "enrolledAt": "2026-11-19T03:50:53.408Z"
+  },
+  {
+    "id": "5bf15b0c-2d33-42cf-b98e-aeb0d7e422d0",
+    "userId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "courseId": "c07-odisha-opsc-oas",
+    "progress": 55,
+    "enrolledAt": "2026-11-16T03:50:53.408Z"
+  },
+  {
+    "id": "9585845d-2e77-4493-bc17-0e64dab3a893",
+    "userId": "f6a78762-c992-4d94-83c7-12450baa83a7",
+    "courseId": "c01-ssc-cgl-foundation",
+    "progress": 85,
+    "enrolledAt": "2026-11-25T03:50:53.408Z"
+  },
+  {
+    "id": "6806e060-d64b-4736-8fe6-a1a2005d28ec",
+    "userId": "f6a78762-c992-4d94-83c7-12450baa83a7",
+    "courseId": "c03-banking-ibps-po",
+    "progress": 20,
+    "enrolledAt": "2026-11-22T03:50:53.408Z"
+  },
+  {
+    "id": "cb7f4b9f-05c9-4aaf-b4a4-2d21e5c4107a",
+    "userId": "f6a78762-c992-4d94-83c7-12450baa83a7",
+    "courseId": "c06-odisha-osssc-ri",
+    "progress": 55,
+    "enrolledAt": "2026-11-19T03:50:53.408Z"
+  },
+  {
+    "id": "b79f65bf-cb10-4468-b7e9-02e45a124cf0",
+    "userId": "f6a78762-c992-4d94-83c7-12450baa83a7",
+    "courseId": "c07-odisha-opsc-oas",
+    "progress": 90,
+    "enrolledAt": "2026-11-16T03:50:53.408Z"
+  },
+  {
+    "id": "17c8f250-6bd7-4311-a6d8-967facd20e67",
+    "userId": "27623cd5-1a44-4848-b67e-0d55abddbe98",
+    "courseId": "c01-ssc-cgl-foundation",
     "progress": 0,
-    "enrolledAt": "2026-11-25T14:16:38.813Z"
+    "enrolledAt": "2026-12-04T18:34:04.621Z"
   }
 ]

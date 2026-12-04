@@ -1,66 +1,34 @@
 [
   {
-    "id": "04d3cfa9-6aff-4fa3-8d32-f9377d3c1600",
-    "userId": "eab39190-82ef-46f7-8acd-11a0d0209468",
-    "tokenHash": "0d336567c61010d27a8823a6278262475c12231988d03079a91c8cd21a8006ac",
-    "expiresAt": "2026-12-02T13:44:17.870Z",
+    "id": "51224ee0-4564-4439-b00b-466fbe2be6a9",
+    "userId": "d59e0fb5-5d15-4e1c-8e27-f85c95535e67",
+    "tokenHash": "f81433fd36a55311d126daa88ac855bf7fda39e61ea9bcc78c4cca627776e006",
+    "expiresAt": "2026-12-11T19:49:33.976Z",
     "revoked": false,
-    "createdAt": "2026-11-25T13:44:17.870Z"
+    "createdAt": "2026-12-04T19:49:33.976Z"
   },
   {
-    "id": "81a4150e-5062-4d34-a83d-1e526bf6cf53",
-    "userId": "5d5f0e62-ad5c-40d1-bd1b-39ae3172fe24",
-    "tokenHash": "e7d68422af9e24abfa183ad6de890d2a309d1ea27c097c5e6a44ffa5ef8abbe7",
-    "expiresAt": "2026-12-02T13:44:18.005Z",
+    "id": "788ed96e-ce08-4fbc-882d-2b67d17ee38b",
+    "userId": "5803e72b-9ab5-40c9-9720-da54ea41aa55",
+    "tokenHash": "91d0481a9cbfdc30ca32fdb80ac20ebc5ab8d051b9b5615f98d4be4b76ca2a67",
+    "expiresAt": "2026-12-11T19:49:34.541Z",
     "revoked": false,
-    "createdAt": "2026-11-25T13:44:18.005Z"
+    "createdAt": "2026-12-04T19:49:34.541Z"
   },
   {
-    "id": "194d91ea-bcad-4ff2-aab1-b9e0acbe2723",
-    "userId": "5d5f0e62-ad5c-40d1-bd1b-39ae3172fe24",
-    "tokenHash": "045aeca562299595387d5d21149e5d50503fdfc1d05c081f88ddb7693d9a8dc5",
-    "expiresAt": "2026-12-02T13:44:18.193Z",
+    "id": "9ddab56a-bb8a-46af-a45f-25d70445d6bd",
+    "userId": "5803e72b-9ab5-40c9-9720-da54ea41aa55",
+    "tokenHash": "4b5f2a98cb079c64a7934979cdb71acb00cb4c62d4dc46b8849e56a1bc6a9233",
+    "expiresAt": "2026-12-11T19:49:35.126Z",
     "revoked": false,
-    "createdAt": "2026-11-25T13:44:18.193Z"
+    "createdAt": "2026-12-04T19:49:35.126Z"
   },
   {
-    "id": "4dc9b10d-3575-418a-a8b9-361e95d23f65",
-    "userId": "eab39190-82ef-46f7-8acd-11a0d0209468",
-    "tokenHash": "0b8cda05ae5bbf8f0c246fb684358feb8eddc0854c6864b1dbdccd7b38725c81",
-    "expiresAt": "2026-12-02T13:44:18.533Z",
+    "id": "7b48a411-5f23-4260-b0fe-481c0622b5e5",
+    "userId": "d59e0fb5-5d15-4e1c-8e27-f85c95535e67",
+    "tokenHash": "4e89ac2fb581694e7bf183a3f833e368258e3302480ed593abcf1fff610f5e12",
+    "expiresAt": "2026-12-11T19:49:35.747Z",
     "revoked": false,
-    "createdAt": "2026-11-25T13:44:18.533Z"
-  },
-  {
-    "id": "d698e565-a268-44ad-af56-fa714fd19450",
-    "userId": "0ad2df56-3d23-4487-be7d-52acd42562f5",
-    "tokenHash": "78aa7a7c841150897100802ed731b16344b007ba9d82f8292a23fbef3eef97b4",
-    "expiresAt": "2026-12-02T14:16:08.667Z",
-    "revoked": true,
-    "createdAt": "2026-11-25T14:16:08.667Z"
-  },
-  {
-    "id": "d9bc2c84-8c6c-49aa-b505-577a4f89cf1d",
-    "userId": "0ad2df56-3d23-4487-be7d-52acd42562f5",
-    "tokenHash": "e2d9477a0b7449b2e841ce6eaa0fb5e62058aef927191f1fec95030206bb15d4",
-    "expiresAt": "2026-12-02T14:22:45.188Z",
-    "revoked": true,
-    "createdAt": "2026-11-25T14:22:45.226Z"
-  },
-  {
-    "id": "ab69218c-82aa-4e8d-9169-8d2acbbca25f",
-    "userId": "0ad2df56-3d23-4487-be7d-52acd42562f5",
-    "tokenHash": "4e32b6ba0feb6972724c842073d82f9622bdeabff913f7c04165a74b4d0ceb74",
-    "expiresAt": "2026-12-02T14:23:23.794Z",
-    "revoked": false,
-    "createdAt": "2026-11-25T14:23:23.794Z"
-  },
-  {
-    "id": "745bb8ba-13f0-47fc-a89d-0662060ce96c",
-    "userId": "0ad2df56-3d23-4487-be7d-52acd42562f5",
-    "tokenHash": "0f07fffa052b347650fac0a7c1319d234a8f8d0991e9f7aca8f2e3f97eda079f",
-    "expiresAt": "2026-12-02T14:23:31.835Z",
-    "revoked": false,
-    "createdAt": "2026-11-25T14:23:31.835Z"
+    "createdAt": "2026-12-04T19:49:35.747Z"
   }
 ]

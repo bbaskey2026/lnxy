@@ -1,8 +1,6 @@
-import { CrudService } from './CrudService.js'
+import { createCrudService } from './CrudService.js'
 import { StudyMaterialModel } from '../models/StudyMaterialModel.js'
 
-export class StudyMaterialService extends CrudService {
-  constructor(studyMaterialRepository) {
-    super(studyMaterialRepository, StudyMaterialModel, 'Study material')
-  }
+export function createStudyMaterialService(studyMaterialRepository) {
+  return createCrudService(studyMaterialRepository, StudyMaterialModel, 'Study material')
 }

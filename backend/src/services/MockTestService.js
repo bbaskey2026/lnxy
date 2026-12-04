@@ -1,17 +1,13 @@
-import { CrudService } from './CrudService.js'
+import { createCrudService } from './CrudService.js'
 import { MockTestModel } from '../models/MockTestModel.js'
 import { ApiError } from '../utils/ApiError.js'
 
-export class MockTestService extends CrudService {
-  constructor(mockTestRepository, questionRepository, examRepository) {
-    super(mockTestRepository, MockTestModel, 'Mock test')
-    this.questionRepository = questionRepository
-    this.examRepository = examRepository
-  }
+export function createMockTestService(mockTestRepository, questionRepository, examRepository) {
+  const crudService = createCrudService(mockTestRepository, MockTestModel, 'Mock test')
 
-  async list(filters = {}) {
-    const tests = (await super.list(filters)).filter((test) => test.isActive)
-    const exams = await this.examRepository.findAll()
+  const list = async (filters = {}) => {
+    const tests = (await crudService.list(filters)).filter((test) => test.isActive)
+    const exams = await examRepository.findAll()
     const examsById = new Map(exams.map((exam) => [exam.id, exam]))
 
     return tests.map((test) => ({
@@ -21,17 +17,17 @@ export class MockTestService extends CrudService {
     }))
   }
 
-  async getById(id) {
-    const test = await super.getById(id)
+  const getById = async (id) => {
+    const test = await crudService.getById(id)
     if (!test.isActive) throw new ApiError('Mock test not found', 404, 'NOT_FOUND')
-    const [hydratedTest] = await this.attachQuestions([test])
+    const [hydratedTest] = await attachQuestions([test])
     return hydratedTest
   }
 
-  async attachQuestions(tests) {
+  const attachQuestions = async (tests) => {
     const [questions, exams] = await Promise.all([
-      this.questionRepository.findAll(),
-      this.examRepository.findAll(),
+      questionRepository.findAll(),
+      examRepository.findAll(),
     ])
     const questionsById = new Map(questions.map((question) => [question.id, question]))
     const examsById = new Map(exams.map((exam) => [exam.id, exam]))
@@ -55,4 +51,6 @@ export class MockTestService extends CrudService {
       }),
     }))
   }
+
+  return { ...crudService, list, getById, attachQuestions }
 }

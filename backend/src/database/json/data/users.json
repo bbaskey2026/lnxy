@@ -1,34 +1,25 @@
 [
   {
-    "id": "5d5f0e62-ad5c-40d1-bd1b-39ae3172fe24",
+    "id": "5803e72b-9ab5-40c9-9720-da54ea41aa55",
     "name": "Admin Test",
     "email": "admin@exampro.com",
-    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$x3X5Z2utlwg+EhLAEvJSfg$yNCUhaXURJ5zZfnN4TnVL6fF1gBvbUf5hQ/nI82nqUs",
+    "passwordHash": "$argon2id$v=19$m=19456,t=2,p=1$Rww53nYOGS7y/0bNd546Yw$3U0K5+iz233Thhyg0HLRWcFwRuu+5ru540EjFpUpQp8",
     "role": "admin",
     "status": "active",
-    "createdAt": "2026-11-25T13:44:17.131Z",
-    "updatedAt": "2026-11-25T13:44:17.139Z"
+    "createdAt": "2026-12-04T19:49:32.489Z",
+    "updatedAt": "2026-12-04T19:49:32.492Z"
   },
   {
-    "id": "eab39190-82ef-46f7-8acd-11a0d0209468",
-    "createdAt": "2026-11-25T13:44:17.816Z",
-    "updatedAt": "2026-11-25T13:44:17.816Z",
+    "id": "d59e0fb5-5d15-4e1c-8e27-f85c95535e67",
+    "createdAt": "2026-12-04T19:49:33.885Z",
+    "updatedAt": "2026-12-04T19:49:33.885Z",
     "name": "Test Student",
     "email": "student@example.com",
-    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$6E+3QwhiRNck9geFsgnU3g$CiMV0UzO2L+6zrHne0K6qLqJfcT+v7gMh7CEgiUXM/4",
+    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$sIxK4eqIYN+cXEMU3UM1dQ$2iq/4bFsEJf56OGbPvssAF0rfgBBKpeKEgOcEwzRfMY",
     "role": "student",
     "status": "active",
-    "targetExam": null
-  },
-  {
-    "id": "0ad2df56-3d23-4487-be7d-52acd42562f5",
-    "createdAt": "2026-11-25T14:16:08.607Z",
-    "updatedAt": "2026-11-25T14:16:08.607Z",
-    "name": "BHIMA BASKEY",
-    "email": "bhimabaskey26@gmail.com",
-    "passwordHash": "$argon2id$v=19$m=65536,t=3,p=4$Xv4k2nu4T+Bb0hRYHJGspA$LK9RTIWg3s7jWFCfHkoDUgjFvFIHQRB35e0xWwc4BqI",
-    "role": "student",
-    "status": "active",
-    "targetExam": null
+    "targetExam": null,
+    "targetExams": [],
+    "primaryTargetExam": null
   }
 ]

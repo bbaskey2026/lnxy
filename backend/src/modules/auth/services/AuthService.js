@@ -4,90 +4,83 @@ import { AuthenticationError } from '../../../core/errors/AuthenticationError.js
 import { Roles } from '../../../core/constants/roles.js'
 import { env } from '../../../config/env.config.js'
 
-export class AuthService {
-  constructor({ userRepository, passwordHasher, tokenService, jsonDatabase }) {
-    this.userRepository = userRepository
-    this.passwordHasher = passwordHasher
-    this.tokenService = tokenService
-    this.database = jsonDatabase
-  }
-
-  sanitizeUser(user) {
+export function createAuthService({ userRepository, passwordHasher, tokenService, jsonDatabase }) {
+  const sanitizeUser = (user) => {
     const { passwordHash, refreshTokens, ...safeUser } = user
     return safeUser
   }
 
-  async register(dto) {
-    const existing = await this.userRepository.findByEmail(dto.email)
+  const encodeRefreshToken = (record, userId) => (
+    `${record.id}.${userId}.${Buffer.from(record.tokenHash).toString('base64url')}`
+  )
+
+  const createSession = async (user) => {
+    const accessToken = tokenService.signAccessToken(user)
+    const refreshRecord = tokenService.createRefreshTokenRecord(user.id)
+    const refreshTokens = await jsonDatabase.read('refresh-tokens')
+    refreshTokens.push(refreshRecord)
+    await jsonDatabase.write('refresh-tokens', refreshTokens)
+
+    return {
+      accessToken,
+      refreshToken: encodeRefreshToken(refreshRecord, user.id),
+      user: sanitizeUser(user),
+      refreshExpiresAt: refreshRecord.expiresAt,
+    }
+  }
+
+  const register = async (dto) => {
+    const existing = await userRepository.findByEmail(dto.email)
     if (existing) throw new ConflictError('An account already exists for this email')
 
     const user = {
       id: crypto.randomUUID(),
       name: dto.name,
       email: dto.email,
-      passwordHash: await this.passwordHasher.hash(dto.password),
+      passwordHash: await passwordHasher.hash(dto.password),
       role: Roles.STUDENT,
       status: 'active',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }
-    await this.userRepository.create(user)
-    return this.createSession(user)
+    await userRepository.create(user)
+    return createSession(user)
   }
 
-  async login(dto) {
-    const user = await this.userRepository.findByEmail(dto.email)
+  const login = async (dto) => {
+    const user = await userRepository.findByEmail(dto.email)
     if (!user || user.status !== 'active') throw new AuthenticationError('Invalid email or password')
 
-    const passwordMatches = await this.passwordHasher.verify(user.passwordHash, dto.password)
+    const passwordMatches = await passwordHasher.verify(user.passwordHash, dto.password)
     if (!passwordMatches) throw new AuthenticationError('Invalid email or password')
-    return this.createSession(user)
+    return createSession(user)
   }
 
-  async createSession(user) {
-    const accessToken = this.tokenService.signAccessToken(user)
-    const refreshRecord = this.tokenService.createRefreshTokenRecord(user.id)
-    const refreshTokens = await this.database.read('refresh-tokens')
-    refreshTokens.push(refreshRecord)
-    await this.database.write('refresh-tokens', refreshTokens)
-
-    return {
-      accessToken,
-      refreshToken: this.encodeRefreshToken(refreshRecord, user.id),
-      user: this.sanitizeUser(user),
-      refreshExpiresAt: refreshRecord.expiresAt,
-    }
-  }
-
-  encodeRefreshToken(record, userId) {
-    return `${record.id}.${userId}.${Buffer.from(record.tokenHash).toString('base64url')}`
-  }
-
-  async refresh(refreshToken) {
+  const refresh = async (refreshToken) => {
     const parts = refreshToken?.split('.')
     if (!parts || parts.length !== 3) throw new AuthenticationError('Refresh session is invalid')
     const [recordId, userId] = parts
-    const records = await this.database.read('refresh-tokens')
+    const records = await jsonDatabase.read('refresh-tokens')
     const record = records.find((item) => item.id === recordId && item.userId === userId)
     if (!record || record.revoked || new Date(record.expiresAt).getTime() <= Date.now()) {
       throw new AuthenticationError('Refresh session has expired')
     }
 
-    const user = await this.userRepository.findById(userId)
+    const user = await userRepository.findById(userId)
     if (!user || user.status !== 'active') throw new AuthenticationError('Account is unavailable')
-    return this.createSession(user)
+    return createSession(user)
   }
 
-  async logout(refreshToken) {
+  const logout = async (refreshToken) => {
     const recordId = refreshToken?.split('.')[0]
     if (!recordId) return
-    const records = await this.database.read('refresh-tokens')
+    const records = await jsonDatabase.read('refresh-tokens')
     const record = records.find((item) => item.id === recordId)
     if (record) record.revoked = true
-    await this.database.write('refresh-tokens', records)
+    await jsonDatabase.write('refresh-tokens', records)
   }
 
-  cookieOptions() {
+  const cookieOptions = () => {
     return {
       httpOnly: true,
       secure: env.cookieSecure,
@@ -96,4 +89,6 @@ export class AuthService {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     }
   }
+
+  return { sanitizeUser, encodeRefreshToken, createSession, register, login, refresh, logout, cookieOptions }
 }

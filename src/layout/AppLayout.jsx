@@ -42,7 +42,16 @@ import {
   House,
 } from 'lucide-react'
 import { logout } from '../store/slices/authSlice'
-import { fetchNotifications } from '../store/slices/notificationSlice'
+import { clearNotifications, fetchNotifications } from '../store/slices/notificationSlice'
+import { clearBookmarks, fetchBookmarks } from '../store/slices/bookmarkSlice'
+import { clearNotes, fetchNotes } from '../store/slices/notesSlice'
+import { clearLectureProgress } from '../store/slices/lectureSlice'
+import { clearPracticeData } from '../store/slices/practiceSlice'
+import { clearMockTestAttempt } from '../store/slices/mockTestSlice'
+import { clearProfile } from '../store/slices/userSlice'
+import { clearUserEnrollments } from '../store/slices/courseSlice'
+import { clearDashboard } from '../store/slices/dashboardSlice'
+import { clearAnalytics } from '../store/slices/analyticsSlice'
 import { authService } from '../services/authService'
 import ConfirmationDialog from '../components/ConfirmationDialog'
 
@@ -84,7 +93,22 @@ export default function AppLayout() {
           : 'Student area')
 
   useEffect(() => {
-    if (currentUserId) dispatch(fetchNotifications())
+    if (currentUserId) {
+      dispatch(fetchNotifications())
+      dispatch(fetchBookmarks())
+      dispatch(fetchNotes())
+    } else {
+      dispatch(clearBookmarks())
+      dispatch(clearNotes())
+      dispatch(clearNotifications())
+      dispatch(clearLectureProgress())
+      dispatch(clearPracticeData())
+      dispatch(clearMockTestAttempt())
+      dispatch(clearProfile())
+      dispatch(clearUserEnrollments())
+      dispatch(clearDashboard())
+      dispatch(clearAnalytics())
+    }
   }, [dispatch, currentUserId])
   const initials = currentUser?.name
     ?.split(' ')

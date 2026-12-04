@@ -20,11 +20,13 @@ import {
 import { Bookmark, BookmarkCheck, Search } from 'lucide-react'
 import ContentPreviewImage from '../../components/preview/ContentPreviewImage'
 import { fetchCurrentAffairs, setSelectedPeriod } from '../../store/slices/currentAffairsSlice'
-import { pruneBookmarks, toggleBookmark } from '../../store/slices/bookmarkSlice'
+import { toggleBookmark } from '../../store/slices/bookmarkSlice'
+import { useAppFeedback } from '../../hooks/useAppFeedback'
 
 export default function CurrentAffairsPage() {
   const dispatch = useDispatch()
-  const { items, selectedPeriod, loading, loaded, error } = useSelector((state) => state.currentAffairs)
+  const { showToast } = useAppFeedback()
+  const { items, selectedPeriod, loading, error } = useSelector((state) => state.currentAffairs)
   const bookmarkItems = useSelector((state) => state.bookmarks.items)
   const [category, setCategory] = useState('All')
   const [query, setQuery] = useState('')
@@ -33,10 +35,6 @@ export default function CurrentAffairsPage() {
   useEffect(() => {
     dispatch(fetchCurrentAffairs())
   }, [dispatch])
-
-  useEffect(() => {
-    if (loaded) dispatch(pruneBookmarks({ type: 'current-affairs', validIds: items.map((item) => item.id) }))
-  }, [dispatch, items, loaded])
 
   const categories = ['All', ...new Set(items.map((item) => item.category).filter(Boolean))]
   const filtered = useMemo(() => items.filter((item) =>
@@ -98,7 +96,11 @@ export default function CurrentAffairsPage() {
                     <Button
                       size="small"
                       sx={{ minWidth: 36, p: 0.5 }}
-                      onClick={() => dispatch(toggleBookmark({ id: item.id, type: 'current-affairs', title: item.title, subtitle: item.category }))}
+                      onClick={() => {
+                        dispatch(toggleBookmark({ id: item.id, type: 'current-affairs', title: item.title }))
+                          .unwrap()
+                          .catch((bookmarkError) => showToast(bookmarkError.message ?? 'Unable to update bookmark.', 'error'))
+                      }}
                       aria-label={bookmarked ? 'Remove bookmark' : 'Bookmark'}
                     >
                       {bookmarked ? <BookmarkCheck size={19} /> : <Bookmark size={19} />}

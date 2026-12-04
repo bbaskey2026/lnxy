@@ -17,7 +17,8 @@ import { createBookmarkRoutes } from './bookmark.routes.js'
 import { createNoteRoutes } from './note.routes.js'
 import { createAnalyticsRoutes } from './analytics.routes.js'
 import { createNotificationRoutes } from './notification.routes.js'
-import { JsonCollectionController } from '../controllers/JsonCollectionController.js'
+import { createPracticeResponseRoutes } from './practice-response.routes.js'
+import { createExamStructureRoutes } from './examStructure.routes.js'
 import { createJsonCollectionRoutes } from './json-collection.routes.js'
 
 export function createApiRoutes(dependencies) {
@@ -26,12 +27,23 @@ export function createApiRoutes(dependencies) {
     res.json(ApiResponse.success({
       status: 'ok',
       persistence: env.PERSISTENCE,
+      authDatabase: env.PERSISTENCE === 'hybrid' ? 'mongodb' : env.PERSISTENCE,
+      dataDatabase: env.PERSISTENCE === 'hybrid' ? 'postgres' : env.PERSISTENCE,
       timestamp: new Date().toISOString(),
     }))
   })
   router.use('/auth', createAuthRoutes(dependencies.authController, dependencies.authenticateMiddleware))
   router.use('/users', createUserRoutes(dependencies.userController, dependencies.authenticateMiddleware))
   router.use('/exams', createExamRoutes(dependencies.examController, dependencies.authenticateMiddleware))
+  router.use('/exam-structure', createExamStructureRoutes({
+    categoryController: dependencies.examCategoryController,
+    stageController: dependencies.examStageController,
+    subtopicController: dependencies.subtopicController,
+    authenticateMiddleware: dependencies.authenticateMiddleware,
+    categoryValidators: dependencies.examCategoryValidators,
+    stageValidators: dependencies.examStageValidators,
+    subtopicValidators: dependencies.subtopicValidators,
+  }))
   router.use('/subjects', createSubjectRoutes(dependencies.subjectController, dependencies.authenticateMiddleware))
   router.use('/topics', createTopicRoutes(dependencies.topicController, dependencies.authenticateMiddleware))
   router.use('/courses', createCourseRoutes(dependencies.courseController, dependencies.authenticateMiddleware))
@@ -45,7 +57,8 @@ export function createApiRoutes(dependencies) {
   router.use('/notes', createNoteRoutes(dependencies.noteController, dependencies.authenticateMiddleware))
   router.use('/analytics', createAnalyticsRoutes(dependencies.analyticsController, dependencies.authenticateMiddleware))
   router.use('/notifications', createNotificationRoutes(dependencies.notificationController, dependencies.authenticateMiddleware))
-  router.use('/current-affairs', createJsonCollectionRoutes(new JsonCollectionController(dependencies.database, 'current-affairs')))
-  router.use('/previous-papers', createJsonCollectionRoutes(new JsonCollectionController(dependencies.database, 'previous-papers')))
+  router.use('/practice-responses', createPracticeResponseRoutes(dependencies.practiceResponseController, dependencies.authenticateMiddleware))
+  router.use('/current-affairs', createJsonCollectionRoutes(dependencies.currentAffairsController))
+  router.use('/previous-papers', createJsonCollectionRoutes(dependencies.previousPapersController))
   return router
 }

@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { mockTestActionSx } from './mockTestStyles'
 
-export function MockTestCard({ test, onStart }) {
+export function MockTestCard({ test, onStart, starting = false }) {
   const questionCount = test.questionCount ?? test.questions?.length ?? test.questionIds?.length ?? 0
 
   return (
@@ -87,9 +87,10 @@ export function MockTestCard({ test, onStart }) {
           startIcon={<Play size={16} />}
           endIcon={<ArrowRight size={16} />}
           onClick={onStart}
+          disabled={starting}
           sx={mockTestActionSx}
         >
-          Start test
+          {starting ? 'Starting…' : 'Start test'}
         </Button>
       </Box>
     </Box>

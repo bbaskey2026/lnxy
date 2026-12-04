@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { MockTestService } from '../../src/services/MockTestService.js'
+import { createMockTestService } from '../../src/services/MockTestService.js'
 
 const mockTest = {
   id: '00000000-0000-4000-8000-000000000101',
@@ -24,7 +24,7 @@ const question = {
 }
 
 function createService(tests = [mockTest]) {
-  return new MockTestService(
+  return createMockTestService(
     {
       findAll: async () => tests,
       findById: async (id) => tests.find((testRecord) => testRecord.id === id) ?? null,

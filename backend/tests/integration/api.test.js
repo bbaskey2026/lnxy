@@ -7,8 +7,8 @@ import { createApp } from '../../src/app.js'
 import { createDatabase } from '../../src/config/database.js'
 import { UserRepository } from '../../src/repositories/UserRepository.js'
 import { ExamRepository } from '../../src/repositories/ExamRepository.js'
-import { AuthService } from '../../src/services/AuthService.js'
-import { ExamService } from '../../src/services/ExamService.js'
+import { createAuthService } from '../../src/services/AuthService.js'
+import { createExamService } from '../../src/services/ExamService.js'
 import { AuthController } from '../../src/controllers/AuthController.js'
 import { ExamController } from '../../src/controllers/ExamController.js'
 import { AuthenticateMiddleware } from '../../src/middleware/authenticate.js'
@@ -40,8 +40,8 @@ before(async () => {
   await database.write('refresh-tokens', [])
   const userRepository = new UserRepository(database)
   const examRepository = new ExamRepository(database)
-  const authService = new AuthService(userRepository, database)
-  const examService = new ExamService(examRepository)
+  const authService = createAuthService(userRepository, database)
+  const examService = createExamService(examRepository)
   const authenticateMiddleware = new AuthenticateMiddleware(userRepository)
   const authController = new AuthController(authService)
   const examController = new ExamController(examService)
@@ -57,7 +57,7 @@ test('GET /api/health returns service status', async () => {
   assert.equal(response.status, 200)
   assert.equal(response.body.success, true)
   assert.equal(response.body.data.status, 'ok')
-  assert.equal(response.body.data.persistence, 'json')
+  assert.equal(response.body.data.persistence, env.PERSISTENCE)
 })
 
 test('GET /api/assets/previews serves backend-hosted preview images', async () => {

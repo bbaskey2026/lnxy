@@ -13,7 +13,13 @@ const dashboardSlice = createSlice({
     status: 'idle',
     error: null,
   },
-  reducers: {},
+  reducers: {
+    clearDashboard(state) {
+      state.data = null
+      state.status = 'idle'
+      state.error = null
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchDashboard.pending, (state) => {
@@ -31,4 +37,5 @@ const dashboardSlice = createSlice({
   },
 })
 
+export const { clearDashboard } = dashboardSlice.actions
 export default dashboardSlice.reducer

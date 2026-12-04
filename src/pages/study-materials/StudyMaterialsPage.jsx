@@ -25,15 +25,17 @@ import ContentPreviewImage from '../../components/preview/ContentPreviewImage'
 import { useAppFeedback } from '../../hooks/useAppFeedback'
 import {
   fetchStudyMaterials,
-  toggleBookmark,
 } from '../../store/slices/studyMaterialSlice'
+import { toggleBookmark } from '../../store/slices/bookmarkSlice'
 
 const uniqueValues = (items, key) => [...new Set(items.map((item) => item[key]).filter(Boolean))]
 
 export default function StudyMaterialsPage() {
   const dispatch = useDispatch()
   const { showToast } = useAppFeedback()
-  const { items, loading, error, bookmarkIds } = useSelector((state) => state.studyMaterials)
+  const { items, loading, error } = useSelector((state) => state.studyMaterials)
+  const bookmarkItems = useSelector((state) => state.bookmarks.items)
+  const bookmarkIds = bookmarkItems.filter((item) => item.type === 'study-material').map((item) => item.id)
   const [query, setQuery] = useState('')
   const [examination, setExamination] = useState('All')
   const [subject, setSubject] = useState('All')
@@ -156,7 +158,14 @@ export default function StudyMaterialsPage() {
               key={resource.id}
               resource={resource}
               bookmarked={bookmarkIds.includes(resource.id)}
-              onBookmark={(id) => dispatch(toggleBookmark(id))}
+              onBookmark={(id) => {
+                const selectedResource = items.find((item) => item.id === id)
+                if (selectedResource) {
+                  dispatch(toggleBookmark({ id, type: 'study-material', title: selectedResource.title }))
+                    .unwrap()
+                    .catch((bookmarkError) => showToast(bookmarkError.message ?? 'Unable to update bookmark.', 'error'))
+                }
+              }}
               onPreview={setPreview}
               onDownload={downloadResource}
             />

@@ -1,22 +1,55 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { platformService } from '../../services/platformService'
 
-const readStoredValue = (key, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback
-  } catch {
-    return fallback
-  }
-}
-
 const formatDuration = (seconds = 0) => {
   const minutes = Math.floor(seconds / 60)
   return `${minutes}:${String(seconds % 60).padStart(2, '0')}`
 }
 
-export const fetchLectures = createAsyncThunk(
-  'lectures/fetchLectures',
-  () => platformService.listLectures(),
+export const fetchLectures = createAsyncThunk('lectures/fetchLectures', async () => {
+  const [lectures, progress] = await Promise.all([
+    platformService.listLectures(),
+    platformService.listLectureProgress(),
+  ])
+  const progressByLecture = new Map(progress.map((item) => [item.lectureId, item]))
+
+  return lectures
+    .slice()
+    .sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0))
+    .map((lecture) => {
+      const savedProgress = progressByLecture.get(lecture.id)
+      return {
+        ...lecture,
+        module: lecture.moduleName ?? (lecture.moduleId ? `Module ${lecture.moduleId}` : 'Course content'),
+        duration: formatDuration(lecture.durationSeconds),
+        seconds: savedProgress?.progressSeconds ?? 0,
+        completed: savedProgress?.completed ?? false,
+      }
+    })
+})
+
+export const updateProgress = createAsyncThunk(
+  'lectures/updateProgress',
+  ({ lectureId, seconds, completed }, { getState }) => {
+    const lecture = getState().lectures.items.find((item) => item.id === lectureId)
+    if (!lecture) throw new Error('Lecture not found.')
+    return platformService.updateLectureProgress(lectureId, {
+      progressSeconds: seconds,
+      completed: completed ?? lecture.completed,
+    })
+  },
+)
+
+export const toggleCompleted = createAsyncThunk(
+  'lectures/toggleCompleted',
+  ({ lectureId, completed }, { getState }) => {
+    const lecture = getState().lectures.items.find((item) => item.id === lectureId)
+    if (!lecture) throw new Error('Lecture not found.')
+    return platformService.updateLectureProgress(lecture.id, {
+      progressSeconds: lecture.seconds,
+      completed,
+    })
+  },
 )
 
 const lectureSlice = createSlice({
@@ -24,7 +57,7 @@ const lectureSlice = createSlice({
   initialState: {
     items: [],
     selectedLectureId: null,
-    notes: readStoredValue('exampro.lectureNotes', {}),
+    pendingCompletion: null,
     loading: false,
     error: null,
   },
@@ -32,38 +65,11 @@ const lectureSlice = createSlice({
     selectLecture(state, action) {
       state.selectedLectureId = action.payload
     },
-    updateProgress(state, action) {
-      const { lectureId, seconds } = action.payload
-      const lecture = state.items.find((item) => item.id === lectureId)
-      if (lecture) lecture.seconds = seconds
-      const progress = readStoredValue('exampro.lectureProgress', {})
-      progress[lectureId] = seconds
-      localStorage.setItem('exampro.lectureProgress', JSON.stringify(progress))
-    },
-    toggleCompleted(state, action) {
-      const lecture = state.items.find((item) => item.id === action.payload)
-      if (!lecture) return
-      lecture.completed = !lecture.completed
-      const completedIds = readStoredValue('exampro.completedLectures', [])
-      const nextIds = lecture.completed
-        ? [...new Set([...completedIds, lecture.id])]
-        : completedIds.filter((id) => id !== lecture.id)
-      localStorage.setItem('exampro.completedLectures', JSON.stringify(nextIds))
-    },
-    toggleLectureBookmark(state, action) {
-      const lecture = state.items.find((item) => item.id === action.payload)
-      if (!lecture) return
-      lecture.bookmark = !lecture.bookmark
-      const bookmarkIds = readStoredValue('exampro.lectureBookmarks', [])
-      const nextIds = lecture.bookmark
-        ? [...new Set([...bookmarkIds, lecture.id])]
-        : bookmarkIds.filter((id) => id !== lecture.id)
-      localStorage.setItem('exampro.lectureBookmarks', JSON.stringify(nextIds))
-    },
-    saveLectureNote(state, action) {
-      const { lectureId, note } = action.payload
-      state.notes[lectureId] = note
-      localStorage.setItem('exampro.lectureNotes', JSON.stringify(state.notes))
+    clearLectureProgress(state) {
+      state.items = []
+      state.selectedLectureId = null
+      state.pendingCompletion = null
+      state.error = null
     },
   },
   extraReducers: (builder) => {
@@ -74,21 +80,7 @@ const lectureSlice = createSlice({
       })
       .addCase(fetchLectures.fulfilled, (state, action) => {
         state.loading = false
-        localStorage.removeItem('exampro.lectures')
-        const progress = readStoredValue('exampro.lectureProgress', {})
-        const completedIds = readStoredValue('exampro.completedLectures', [])
-        const bookmarkIds = readStoredValue('exampro.lectureBookmarks', [])
         state.items = action.payload
-          .slice()
-          .sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0))
-          .map((lecture) => ({
-            ...lecture,
-            module: lecture.moduleName ?? (lecture.moduleId ? `Module ${lecture.moduleId}` : 'Course content'),
-            duration: formatDuration(lecture.durationSeconds),
-            seconds: progress[lecture.id] ?? 0,
-            completed: completedIds.includes(lecture.id),
-            bookmark: bookmarkIds.includes(lecture.id),
-          }))
         if (!state.items.some((lecture) => lecture.id === state.selectedLectureId)) {
           state.selectedLectureId = state.items[0]?.id ?? null
         }
@@ -97,14 +89,43 @@ const lectureSlice = createSlice({
         state.loading = false
         state.error = action.error.message
       })
+      .addCase(updateProgress.pending, (state, action) => {
+        const lecture = state.items.find((item) => item.id === action.meta.arg.lectureId)
+        if (lecture) lecture.seconds = action.meta.arg.seconds
+        state.error = null
+      })
+      .addCase(updateProgress.fulfilled, (state, action) => {
+        const lecture = state.items.find((item) => item.id === action.payload.lectureId)
+        if (lecture) {
+          lecture.seconds = action.payload.progressSeconds
+          lecture.completed = action.payload.completed
+        }
+      })
+      .addCase(updateProgress.rejected, (state, action) => {
+        state.error = action.error.message
+      })
+      .addCase(toggleCompleted.pending, (state, action) => {
+        const { lectureId, completed } = action.meta.arg
+        const lecture = state.items.find((item) => item.id === lectureId)
+        const wasCompleted = lecture?.completed ?? false
+        if (lecture) lecture.completed = completed
+        state.pendingCompletion = { lectureId, wasCompleted }
+        state.error = null
+      })
+      .addCase(toggleCompleted.fulfilled, (state, action) => {
+        const lecture = state.items.find((item) => item.id === action.payload.lectureId)
+        if (lecture) lecture.completed = action.payload.completed
+        state.pendingCompletion = null
+      })
+      .addCase(toggleCompleted.rejected, (state, action) => {
+          const { lectureId } = action.meta.arg
+        const lecture = state.items.find((item) => item.id === lectureId)
+        if (lecture && state.pendingCompletion) lecture.completed = state.pendingCompletion.wasCompleted
+        state.pendingCompletion = null
+        state.error = action.error.message
+      })
   },
 })
 
-export const {
-  selectLecture,
-  updateProgress,
-  toggleCompleted,
-  toggleLectureBookmark,
-  saveLectureNote,
-} = lectureSlice.actions
+export const { clearLectureProgress, selectLecture } = lectureSlice.actions
 export default lectureSlice.reducer

@@ -4,6 +4,7 @@ import * as Yup from 'yup'
 import { Box, Button, Card, TextField, Typography } from '@mui/material'
 import { setAuthenticatedUser } from '../../store/slices/authSlice'
 import { setProfile } from '../../store/slices/userSlice'
+import { platformService } from '../../services/platformService'
 import { useAppFeedback } from '../../hooks/useAppFeedback'
 
 const schema = Yup.object({
@@ -26,14 +27,25 @@ export default function ProfilePage() {
           initialValues={{
             name: user?.name ?? '',
             email: user?.email ?? '',
-            targetExam: profile?.targetExam ?? '',
+            targetExam: profile?.targetExam ?? user?.primaryTargetExam ?? user?.targetExam ?? '',
           }}
           validationSchema={schema}
-          onSubmit={(values, helpers) => {
-            dispatch(setAuthenticatedUser({ ...user, name: values.name, email: values.email }))
-            dispatch(setProfile(values))
-            helpers.setSubmitting(false)
-            showToast('Profile updated successfully.')
+          onSubmit={async (values, helpers) => {
+            try {
+              const updatedUser = await platformService.updateUser(user.id, {
+                name: values.name,
+                targetExam: values.targetExam,
+                targetExams: [values.targetExam],
+                primaryTargetExam: values.targetExam,
+              })
+              dispatch(setAuthenticatedUser(updatedUser))
+              dispatch(setProfile(values))
+              showToast('Profile updated successfully.')
+            } catch (error) {
+              showToast(error.message ?? 'Unable to update profile.', 'error')
+            } finally {
+              helpers.setSubmitting(false)
+            }
           }}
         >
           {({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
@@ -48,6 +60,7 @@ export default function ProfilePage() {
                   name={field.name}
                   label={field.label}
                   type={field.type ?? 'text'}
+                  disabled={field.name === 'email'}
                   value={values[field.name]}
                   onChange={handleChange}
                   onBlur={handleBlur}

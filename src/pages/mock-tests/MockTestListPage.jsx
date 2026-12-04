@@ -23,6 +23,7 @@ import {
   Target,
   X,
 } from 'lucide-react'
+import { useAppFeedback } from '../../hooks/useAppFeedback'
 import { MockTestCard, MockTestStat } from '../../components/mock-tests/MockTestUI'
 import { fetchMockTests, startTest } from '../../store/slices/mockTestSlice'
 
@@ -34,10 +35,12 @@ const fieldSx = {
 export default function MockTestListPage() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const { availableTests, loading, error } = useSelector((state) => state.mockTests)
+  const { showToast } = useAppFeedback()
+  const { availableTests, loading, error, attemptError } = useSelector((state) => state.mockTests)
   const [category, setCategory] = useState('All')
   const [examination, setExamination] = useState('All')
   const [search, setSearch] = useState('')
+  const [startingTestId, setStartingTestId] = useState(null)
 
   useEffect(() => {
     dispatch(fetchMockTests())
@@ -65,12 +68,24 @@ export default function MockTestListPage() {
     setSearch('')
   }
 
+  const beginTest = async (testId) => {
+    setStartingTestId(testId)
+    try {
+      await dispatch(startTest(testId)).unwrap()
+      navigate(`/student/mock-tests/${testId}`)
+    } catch (startError) {
+      showToast(startError.message ?? 'Unable to start this mock test.', 'error')
+    } finally {
+      setStartingTestId(null)
+    }
+  }
+
   return (
     <Box sx={{ minHeight: 'calc(100vh - 72px)', pb: 5, bgcolor: '#f5f7fb' }}>
       <Box sx={{ px: { xs: 2, sm: 3, lg: 4 }, pt: { xs: 2.5, md: 4 }, maxWidth: 1440, mx: 'auto' }}>
         
 
-        {error && (
+        {(error || attemptError) && (
           <Alert
             severity="error"
             action={(
@@ -80,7 +95,7 @@ export default function MockTestListPage() {
             )}
             sx={{ mb: 2, borderRadius: 0 }}
           >
-            {error}
+            {error ?? attemptError}
           </Alert>
         )}
 
@@ -173,10 +188,8 @@ export default function MockTestListPage() {
               <MockTestCard
                 key={test.id}
                 test={test}
-                onStart={() => {
-                  dispatch(startTest(test.id))
-                  navigate(`/student/mock-tests/${test.id}`)
-                }}
+                onStart={() => beginTest(test.id)}
+                starting={startingTestId === test.id}
               />
             ))}
           </Box>

@@ -1,65 +1,257 @@
 [
   {
-    "id": "459c52e8-7733-46ae-bf5b-3f43d7757deb",
-    "instructorId": "09ab17ab-a94f-45d2-9a9e-dfaf5ce5ac90",
+    "id": "c01-ssc-cgl-foundation",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
     "instructorName": "Rohit Sharma",
-    "title": "SSC CGL Complete Foundation",
-    "description": "A complete preparation course covering Quantitative Aptitude, Reasoning, English, and General Studies.",
+    "instructor": "Rohit Sharma",
+    "title": "SSC CGL Complete Foundation 2026",
+    "description": "Comprehensive preparation covering Quantitative Aptitude, Reasoning, English, and General Studies with Tier I & II mock tests.",
     "category": "SSC",
     "rating": 4.8,
     "studentCount": 18420,
     "lectureCount": 86,
+    "lectures": 86,
     "duration": "64h",
-    "progress": 68,
     "isPublished": true,
     "modules": [
       {
-        "title": "Quantitative Aptitude",
+        "title": "Quantitative Aptitude (Arithmetic & Adv. Math)",
         "lessons": 24
       },
       {
-        "title": "Reasoning Ability",
+        "title": "Reasoning Ability & Analytical Logic",
         "lessons": 22
       },
       {
-        "title": "English Language",
+        "title": "English Comprehension & Grammar",
         "lessons": 18
       },
       {
-        "title": "General Studies",
+        "title": "General Studies & Static GK",
         "lessons": 22
       }
     ]
   },
   {
-    "id": "6f1305fc-e54a-4708-89df-c80420512115",
-    "instructorId": "7a977e67-6c86-427a-8f09-c97ee0890c4e",
+    "id": "c02-ssc-chsl-crash",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "instructorName": "Anita Verma",
+    "instructor": "Anita Verma",
+    "title": "SSC CHSL & MTS High-Score Fast Track",
+    "description": "Targeted revision for 10+2 examinations focusing on shortcut methods, high-frequency topics, and previous year trends.",
+    "category": "SSC",
+    "rating": 4.7,
+    "studentCount": 12300,
+    "lectureCount": 54,
+    "lectures": 54,
+    "duration": "42h",
+    "isPublished": true,
+    "modules": [
+      {
+        "title": "Speed Math & Numerical Tricks",
+        "lessons": 14
+      },
+      {
+        "title": "General Intelligence Rapid Practice",
+        "lessons": 14
+      },
+      {
+        "title": "English Vocabulary & Cloze Tests",
+        "lessons": 12
+      },
+      {
+        "title": "General Awareness High-Yield Notes",
+        "lessons": 14
+      }
+    ]
+  },
+  {
+    "id": "c03-banking-ibps-po",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "instructorName": "Suresh Menon",
+    "instructor": "Suresh Menon",
+    "title": "IBPS PO & Clerk Comprehensive Prelims + Mains",
+    "description": "Master banking examinations with in-depth coverage of Data Interpretation, High-Level Puzzles, Banking Awareness, and Descriptive English.",
+    "category": "Banking",
+    "rating": 4.9,
+    "studentCount": 15600,
+    "lectureCount": 92,
+    "lectures": 92,
+    "duration": "75h",
+    "isPublished": true,
+    "modules": [
+      {
+        "title": "Data Interpretation & Quadratic Equations",
+        "lessons": 25
+      },
+      {
+        "title": "Advanced Seating Arrangement & Puzzles",
+        "lessons": 25
+      },
+      {
+        "title": "Banking Awareness & Financial Economy",
+        "lessons": 22
+      },
+      {
+        "title": "Descriptive English & Essay Writing",
+        "lessons": 20
+      }
+    ]
+  },
+  {
+    "id": "c04-banking-sbi-po",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "instructorName": "Rohit Sharma",
+    "instructor": "Rohit Sharma",
+    "title": "SBI PO Quantitative Aptitude & DI Special",
+    "description": "Specialized course designed specifically to crack the toughest quantitative aptitude section in SBI PO Mains.",
+    "category": "Banking",
+    "rating": 4.8,
+    "studentCount": 8900,
+    "lectureCount": 48,
+    "lectures": 48,
+    "duration": "36h",
+    "isPublished": true,
+    "modules": [
+      {
+        "title": "Arithmetic Word Problems Mastery",
+        "lessons": 18
+      },
+      {
+        "title": "Caselet DI & Radar Charts",
+        "lessons": 16
+      },
+      {
+        "title": "Probability & Number Series",
+        "lessons": 14
+      }
+    ]
+  },
+  {
+    "id": "c05-railways-rrb-ntpc",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "instructorName": "Vikram Singh",
+    "instructor": "Vikram Singh",
+    "title": "RRB NTPC & Group D General Science & Math Masterclass",
+    "description": "Complete railway recruitment blueprint focusing on Physics, Chemistry, Biology, General Knowledge, and Basic Math.",
+    "category": "Railways",
+    "rating": 4.7,
+    "studentCount": 21500,
+    "lectureCount": 68,
+    "lectures": 68,
+    "duration": "50h",
+    "isPublished": true,
+    "modules": [
+      {
+        "title": "General Science: Physics & Chemistry",
+        "lessons": 24
+      },
+      {
+        "title": "Life Sciences & Human Biology",
+        "lessons": 18
+      },
+      {
+        "title": "Railway Arithmetic & Mensuration",
+        "lessons": 14
+      },
+      {
+        "title": "Indian Railways Current Affairs",
+        "lessons": 12
+      }
+    ]
+  },
+  {
+    "id": "c06-odisha-osssc-ri",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
     "instructorName": "Priya Das",
-    "title": "OSSSC RI, ARI & AMIN Masterclass",
-    "description": "Focused preparation for Odisha Revenue and Inspector examinations with local current affairs.",
+    "instructor": "Priya Das",
+    "title": "OSSSC RI, ARI & AMIN Complete Masterclass",
+    "description": "Tailored preparation for Odisha revenue examinations featuring state history, Odia language, mathematics, and local GK.",
     "category": "Odisha",
     "rating": 4.7,
     "studentCount": 9650,
     "lectureCount": 72,
+    "lectures": 72,
     "duration": "52h",
-    "progress": 44,
     "isPublished": true,
     "modules": [
       {
-        "title": "Arithmetic",
+        "title": "Arithmetic & Commercial Mathematics",
         "lessons": 20
       },
       {
-        "title": "Mental Ability",
-        "lessons": 16
-      },
-      {
-        "title": "Odisha GK",
+        "title": "General Knowledge & Odisha Heritage",
         "lessons": 21
       },
       {
-        "title": "Odisha Current Affairs",
+        "title": "English & Odia Grammar",
+        "lessons": 16
+      },
+      {
+        "title": "Computer Awareness & Office Automation",
         "lessons": 15
+      }
+    ]
+  },
+  {
+    "id": "c07-odisha-opsc-oas",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "instructorName": "Priya Das",
+    "instructor": "Priya Das",
+    "title": "OPSC OAS Prelims General Studies (Paper I & II)",
+    "description": "Comprehensive Odisha Civil Services preparation course with expert analysis, current events, and state administration insights.",
+    "category": "Odisha",
+    "rating": 4.9,
+    "studentCount": 6200,
+    "lectureCount": 110,
+    "lectures": 110,
+    "duration": "95h",
+    "isPublished": true,
+    "modules": [
+      {
+        "title": "Indian History & Odisha Freedom Movement",
+        "lessons": 30
+      },
+      {
+        "title": "Indian Polity & Governance",
+        "lessons": 28
+      },
+      {
+        "title": "Geography & Ecology of Odisha",
+        "lessons": 26
+      },
+      {
+        "title": "Paper II: Aptitude, Comprehension & Reasoning",
+        "lessons": 26
+      }
+    ]
+  },
+  {
+    "id": "c08-upsc-csat-polity",
+    "instructorId": "0c522bfa-ccf3-4996-aabc-b3e2c046d4e3",
+    "instructorName": "Dr. Alok Gupta",
+    "instructor": "Dr. Alok Gupta",
+    "title": "UPSC CSAT & Indian Polity Booster",
+    "description": "Crucial concept building for UPSC CSE Prelims covering the entire Indian Constitution, landmark judgements, and CSAT logic.",
+    "category": "UPSC",
+    "rating": 4.9,
+    "studentCount": 14100,
+    "lectureCount": 65,
+    "lectures": 65,
+    "duration": "58h",
+    "isPublished": true,
+    "modules": [
+      {
+        "title": "Constitutional Framework & Fundamental Rights",
+        "lessons": 22
+      },
+      {
+        "title": "Parliament, Judiciary & Executive Powers",
+        "lessons": 20
+      },
+      {
+        "title": "CSAT Reading Comprehension & Analytical Reasoning",
+        "lessons": 23
       }
     ]
   }

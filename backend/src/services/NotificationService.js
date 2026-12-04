@@ -1,28 +1,34 @@
 import { ApiError } from '../utils/ApiError.js'
 
-export class NotificationService {
-  constructor(database) {
-    this.database = database
-  }
+export function createNotificationService(database = null, notificationRepository = null) {
+  return {
+    listForUser: async (userId) => {
+      if (notificationRepository && typeof notificationRepository.listForUser === 'function') {
+        return notificationRepository.listForUser(userId)
+      }
+      const notifications = await database.read('notifications')
+      const userNotifications = await database.read('user-notifications')
+      return notifications
+        .filter((item) => userNotifications.some((link) => link.notificationId === item.id && link.userId === userId))
+        .map((item) => ({
+          ...item,
+          isRead: Boolean(userNotifications.find((link) => link.notificationId === item.id && link.userId === userId)?.isRead),
+        }))
+    },
 
-  async listForUser(userId) {
-    const notifications = await this.database.read('notifications')
-    const userNotifications = await this.database.read('user-notifications')
-    return notifications
-      .filter((item) => userNotifications.some((link) => link.notificationId === item.id && link.userId === userId))
-      .map((item) => ({
-        ...item,
-        isRead: Boolean(userNotifications.find((link) => link.notificationId === item.id && link.userId === userId)?.isRead),
-      }))
-  }
-
-  async markRead(userId, notificationId) {
-    const links = await this.database.read('user-notifications')
-    const link = links.find((item) => item.userId === userId && item.notificationId === notificationId)
-    if (!link) throw new ApiError('Notification not found', 404, 'NOT_FOUND')
-    link.isRead = true
-    link.readAt = new Date().toISOString()
-    await this.database.write('user-notifications', links)
-    return link
+    markRead: async (userId, notificationId) => {
+      if (notificationRepository && typeof notificationRepository.markRead === 'function') {
+        const updated = await notificationRepository.markRead(userId, notificationId)
+        if (!updated) throw new ApiError('Notification not found', 404, 'NOT_FOUND')
+        return updated
+      }
+      const links = await database.read('user-notifications')
+      const link = links.find((item) => item.userId === userId && item.notificationId === notificationId)
+      if (!link) throw new ApiError('Notification not found', 404, 'NOT_FOUND')
+      link.isRead = true
+      link.readAt = new Date().toISOString()
+      await database.write('user-notifications', links)
+      return link
+    },
   }
 }

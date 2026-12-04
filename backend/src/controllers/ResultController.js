@@ -6,5 +6,5 @@ export class ResultController {
   }
 
   list = async (req, res) => res.json(ApiResponse.success(await this.resultService.listForUser(req.user.id)))
-  getByAttempt = async (req, res) => res.json(ApiResponse.success(await this.resultService.getByAttempt(req.params.attemptId)))
+  getByAttempt = async (req, res) => res.json(ApiResponse.success(await this.resultService.getByAttempt(req.user.id, req.params.attemptId)))
 }

@@ -39,6 +39,12 @@ const courseSlice = createSlice({
     selectCourse(state, action) {
       state.selectedCourse = state.items.find((course) => course.id === action.payload) ?? null
     },
+    clearUserEnrollments(state) {
+      state.enrolledIds = []
+      state.enrollmentsByCourseId = {}
+      state.enrollmentsLoading = false
+      state.enrollmentError = null
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -81,5 +87,5 @@ const courseSlice = createSlice({
   },
 })
 
-export const { selectCourse } = courseSlice.actions
+export const { clearUserEnrollments, selectCourse } = courseSlice.actions
 export default courseSlice.reducer

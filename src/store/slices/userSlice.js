@@ -19,8 +19,13 @@ const userSlice = createSlice({
       state.profile = action.payload
       sessionStorage.setItem('exampro.profile', JSON.stringify(action.payload))
     },
+    clearProfile(state) {
+      state.profile = null
+      state.preferences = {}
+      sessionStorage.removeItem('exampro.profile')
+    },
   },
 })
 
-export const { setProfile } = userSlice.actions
+export const { clearProfile, setProfile } = userSlice.actions
 export default userSlice.reducer

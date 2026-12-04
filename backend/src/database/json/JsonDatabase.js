@@ -3,7 +3,9 @@ import path from 'node:path'
 
 export class JsonDatabase {
   constructor(directory) {
-    this.directory = path.resolve(process.cwd(), directory)
+    this.directory = path.isAbsolute(directory)
+      ? directory
+      : path.resolve(process.cwd(), directory)
   }
 
   async initialize() {

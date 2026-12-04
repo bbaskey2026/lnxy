@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -43,6 +43,7 @@ import {
   restoreTest,
   saveAnswer,
   setActiveQuestion,
+  syncAttemptTimer,
   submitTest,
   tickTimer,
   toggleReview,
@@ -65,6 +66,7 @@ export default function MockTestPage() {
   const navigate = useNavigate()
   const mockState = useSelector((state) => state.mockTests)
   const [submitOpen, setSubmitOpen] = useState(false)
+  const restoredTestId = useRef(null)
 
   const test = mockState.availableTests.find((item) => item.id === testId)
   const questions = test?.questions ?? emptyQuestions
@@ -75,16 +77,23 @@ export default function MockTestPage() {
   }, [dispatch, isTestHydrated, testId])
 
   useEffect(() => {
-    if (isTestHydrated && (mockState.testStatus === 'idle' || mockState.selectedTestId !== testId)) {
+    if (isTestHydrated && restoredTestId.current !== testId) {
+      restoredTestId.current = testId
       dispatch(restoreTest(testId))
     }
-  }, [dispatch, isTestHydrated, mockState.selectedTestId, mockState.testStatus, testId])
+  }, [dispatch, isTestHydrated, testId])
 
   useEffect(() => {
     if (mockState.testStatus !== 'in_progress') return undefined
     const interval = window.setInterval(() => dispatch(tickTimer()), 1000)
     return () => window.clearInterval(interval)
   }, [dispatch, mockState.testStatus])
+
+  useEffect(() => {
+    if (mockState.testStatus === 'in_progress' && mockState.timerSeconds > 0 && mockState.timerSeconds % 15 === 0) {
+      dispatch(syncAttemptTimer())
+    }
+  }, [dispatch, mockState.testStatus, mockState.timerSeconds])
 
   useEffect(() => {
     if (mockState.testStatus === 'in_progress' && mockState.timerSeconds === 0) {
@@ -100,11 +109,11 @@ export default function MockTestPage() {
   const question = questions[mockState.activeQuestionIndex]
   const progress = questions.length ? (answeredCount / questions.length) * 100 : 0
 
-  if (!isTestHydrated || !question) {
+  if (!isTestHydrated || !question || mockState.attemptStatus !== 'ready') {
     return (
       <Box sx={{ minHeight: 'calc(100vh - 72px)', p: { xs: 2, md: 4 }, bgcolor: '#f5f7fb' }}>
         <Box sx={{ maxWidth: 720, mx: 'auto', p: { xs: 2.5, sm: 3 }, bgcolor: 'white', border: '1px solid #e3e7ef' }}>
-          {mockState.loading ? (
+          {mockState.loading || mockState.attemptStatus === 'loading' ? (
             <Stack spacing={1.5} alignItems="center" sx={{ py: 4 }}>
               <CircularProgress size={26} sx={{ color: '#0b5cff' }} />
               <Typography variant="body2" color="text.secondary">Loading test questions…</Typography>
@@ -112,9 +121,9 @@ export default function MockTestPage() {
           ) : (
             <>
               <Alert severity={mockState.error ? 'error' : 'info'} sx={{ mb: 2, borderRadius: 12 }}>
-                {mockState.error ?? 'This test could not be found.'}
+                {mockState.error ?? mockState.attemptError ?? 'This test could not be found.'}
               </Alert>
-              {mockState.error && (
+              {(mockState.error || mockState.attemptError) && (
                 <Button onClick={() => dispatch(fetchMockTest(testId))} sx={{ mr: 1, borderRadius: 12, color: '#c2410c' }}>
                   Try again
                 </Button>
@@ -153,6 +162,11 @@ export default function MockTestPage() {
                 </Box>
               </Stack>
             </Box>
+            {mockState.attemptError && (
+              <Alert severity="error" sx={{ mt: 2, borderRadius: 0 }}>
+                {mockState.attemptError}
+              </Alert>
+            )}
 
             <Stack direction="row" alignItems="center" spacing={{ xs: 0.75, sm: 1.5 }}>
               <Box
@@ -177,6 +191,7 @@ export default function MockTestPage() {
                 variant="contained"
                 startIcon={<Send size={15} />}
                 onClick={() => setSubmitOpen(true)}
+                disabled={mockState.submitting}
                 sx={{ ...mockTestActionSx, minHeight: 40, px: { xs: 1.25, sm: 2 } }}
               >
                 <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>Submit test</Box>
@@ -234,7 +249,7 @@ export default function MockTestPage() {
                   size="small"
                   startIcon={<Bookmark size={15} />}
                   aria-pressed={reviewed}
-                  onClick={() => dispatch(toggleReview(question.id))}
+                  onClick={() => dispatch(toggleReview({ questionId: question.id, markedForReview: !reviewed }))}
                   sx={{
                     minWidth: 0,
                     borderRadius: 12,
@@ -337,7 +352,7 @@ export default function MockTestPage() {
           <Box sx={{ p: 2, bgcolor: 'white', border: '1px solid #e3e7ef' }}>
             <Typography sx={{ fontSize: 14, fontWeight: 800, mb: 1 }}>Before you submit</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.65 }}>
-              Review any unanswered or marked questions. Your responses are saved in this browser while you work.
+              Review any unanswered or marked questions.               Your responses are saved to your account as you work.
             </Typography>
           </Box>
         </Stack>

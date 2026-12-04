@@ -16,6 +16,8 @@ export class UserModel {
       role: dto.role ?? 'student',
       status: dto.status ?? 'active',
       targetExam: dto.targetExam ?? null,
+      targetExams: dto.targetExams ?? (dto.primaryTargetExam ? [dto.primaryTargetExam] : (dto.targetExam ? [dto.targetExam] : [])),
+      primaryTargetExam: dto.primaryTargetExam ?? dto.targetExam ?? null,
       createdAt: now,
       updatedAt: now,
     }

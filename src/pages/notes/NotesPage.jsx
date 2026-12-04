@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
+  Alert,
   Box,
   Button,
   Card,
   Chip,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -27,7 +29,7 @@ const emptyNote = { title: '', subject: 'General', content: '' }
 export default function NotesPage() {
   const dispatch = useDispatch()
   const { showSnackbar, showToast } = useAppFeedback()
-  const notes = useSelector((state) => state.notes.items)
+  const { items: notes, loading, error } = useSelector((state) => state.notes)
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState(emptyNote)
   const [pendingDelete, setPendingDelete] = useState(null)
@@ -44,28 +46,37 @@ export default function NotesPage() {
     setOpen(true)
   }
 
-  const save = () => {
+  const save = async () => {
     if (!draft.title.trim() || !draft.content.trim()) return
     const isEditing = Boolean(draft.id)
-    dispatch(saveNote({
-      ...draft,
-      id: draft.id ?? `note-${Date.now()}`,
-      updatedAt: new Date().toISOString(),
-    }))
-    setDraft(emptyNote)
-    setOpen(false)
-    showToast(isEditing ? 'Note updated.' : 'Note created.')
+    try {
+      await dispatch(saveNote(draft)).unwrap()
+      setDraft(emptyNote)
+      setOpen(false)
+      showToast(isEditing ? 'Note updated.' : 'Note created.')
+    } catch (saveError) {
+      showToast(saveError.message ?? 'Unable to save note.', 'error')
+    }
   }
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!pendingDelete) return
     const deletedNote = pendingDelete
-    dispatch(deleteNote(deletedNote.id))
-    setPendingDelete(null)
-    showSnackbar(`"${deletedNote.title}" deleted.`, {
-      actionLabel: 'Undo',
-      onAction: () => dispatch(saveNote(deletedNote)),
-    })
+    try {
+      await dispatch(deleteNote(deletedNote.id)).unwrap()
+      setPendingDelete(null)
+      const { id: _deletedId, createdAt: _createdAt, updatedAt: _updatedAt, ...noteToRestore } = deletedNote
+      showSnackbar(`"${deletedNote.title}" deleted.`, {
+        actionLabel: 'Undo',
+        onAction: () => {
+          dispatch(saveNote(noteToRestore)).unwrap().catch((restoreError) => {
+            showToast(restoreError.message ?? 'Unable to restore note.', 'error')
+          })
+        },
+      })
+    } catch (deleteError) {
+      showToast(deleteError.message ?? 'Unable to delete note.', 'error')
+    }
   }
 
   return (
@@ -74,6 +85,7 @@ export default function NotesPage() {
         <Box>
           <Typography variant="h4">Personal Notes</Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>Organize revision notes by subject.</Typography>
+          {error && <Alert severity="error" sx={{ mt: 2, mb: 2 }}>{error}</Alert>}
         </Box>
         <Button variant="contained" startIcon={<Plus size={17} />} onClick={() => { setDraft(emptyNote); setOpen(true) }} sx={{ mt: { xs: 2, sm: 0 } }}>
           New note
@@ -85,7 +97,9 @@ export default function NotesPage() {
           {subjects.map((subject) => <MenuItem key={subject} value={subject}>{subject === 'All' ? 'All subjects' : subject}</MenuItem>)}
         </Select>
       </FormControl>
-      {filtered.length ? (
+      {loading && !notes.length ? (
+        <Box sx={{ py: 6, display: 'grid', placeItems: 'center' }}><CircularProgress /></Box>
+      ) : filtered.length ? (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2 }}>
           {filtered.map((note) => (
             <Card key={note.id} sx={{ p: 2.5, height: '100%' }}>

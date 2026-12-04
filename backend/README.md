@@ -10,7 +10,7 @@ Request flow:
 Express route -> auth/authorization -> Zod validation -> controller -> service -> repository -> JSON database
 ```
 
-`src/container/container.js` is the explicit composition root. Classes receive dependencies through constructor injection.
+`src/server.js` is the composition root. Services expose factory functions that receive repository and database dependencies explicitly.
 
 ## Run
 
@@ -99,6 +99,17 @@ GET /api/exams
 ## Persistence
 
 The initial JSON demo adapter is implemented under `src/database/json`. PostgreSQL and MongoDB are intentionally not represented as working adapters until their implementations are completed. Set `PERSISTENCE=json`.
+
+## Seed demo data for an existing account
+
+The targeted PostgreSQL seeder requires an existing MongoDB account and leaves its password unchanged. It adds demo catalog and user activity records without replacing existing data. From PowerShell in `backend`:
+
+```powershell
+$env:DEMO_USER_EMAIL = 'student@example.com'
+node scripts/seed-user-demo.js
+```
+
+The seeder uses the MongoDB and PostgreSQL connections configured in `backend/.env` and is safe to run again.
 
 ## Tests
 

@@ -13,7 +13,13 @@ const analyticsSlice = createSlice({
     status: 'idle',
     error: null,
   },
-  reducers: {},
+  reducers: {
+    clearAnalytics(state) {
+      state.data = null
+      state.status = 'idle'
+      state.error = null
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchAnalytics.pending, (state) => {
@@ -31,4 +37,5 @@ const analyticsSlice = createSlice({
   },
 })
 
+export const { clearAnalytics } = analyticsSlice.actions
 export default analyticsSlice.reducer

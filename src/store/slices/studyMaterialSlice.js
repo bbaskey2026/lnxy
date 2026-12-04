@@ -27,14 +27,6 @@ export const fetchStudyMaterials = createAsyncThunk('studyMaterials/fetchStudyMa
   }))
 })
 
-const readList = (key) => {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? '[]')
-  } catch {
-    return []
-  }
-}
-
 const studyMaterialSlice = createSlice({
   name: 'studyMaterials',
   initialState: {
@@ -42,17 +34,8 @@ const studyMaterialSlice = createSlice({
     loading: false,
     loaded: false,
     error: null,
-    bookmarkIds: readList('exampro.materialBookmarks'),
   },
-  reducers: {
-    toggleBookmark(state, action) {
-      const id = action.payload
-      state.bookmarkIds = state.bookmarkIds.includes(id)
-        ? state.bookmarkIds.filter((item) => item !== id)
-        : [...state.bookmarkIds, id]
-      localStorage.setItem('exampro.materialBookmarks', JSON.stringify(state.bookmarkIds))
-    },
-  },
+  reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(fetchStudyMaterials.pending, (state) => {
@@ -63,9 +46,6 @@ const studyMaterialSlice = createSlice({
         state.loading = false
         state.loaded = true
         state.items = action.payload
-        const validIds = new Set(action.payload.map((item) => item.id))
-        state.bookmarkIds = state.bookmarkIds.filter((id) => validIds.has(id))
-        localStorage.setItem('exampro.materialBookmarks', JSON.stringify(state.bookmarkIds))
         localStorage.removeItem('exampro.materialDownloads')
       })
       .addCase(fetchStudyMaterials.rejected, (state, action) => {
@@ -75,5 +55,4 @@ const studyMaterialSlice = createSlice({
   },
 })
 
-export const { toggleBookmark } = studyMaterialSlice.actions
 export default studyMaterialSlice.reducer

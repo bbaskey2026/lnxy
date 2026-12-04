@@ -28,13 +28,13 @@ import {
 } from 'lucide-react'
 import { useAppFeedback } from '../../hooks/useAppFeedback'
 import {
-  saveLectureNote,
   fetchLectures,
   selectLecture,
   toggleCompleted,
-  toggleLectureBookmark,
   updateProgress,
 } from '../../store/slices/lectureSlice'
+import { toggleBookmark } from '../../store/slices/bookmarkSlice'
+import { saveNote } from '../../store/slices/notesSlice'
 
 export default function LecturePlayerPage() {
   const { lectureId } = useParams()
@@ -42,7 +42,9 @@ export default function LecturePlayerPage() {
   const navigate = useNavigate()
   const { showToast } = useAppFeedback()
   const videoRef = useRef(null)
-  const { items, selectedLectureId, notes, loading, error } = useSelector((state) => state.lectures)
+  const { items, selectedLectureId, loading, error } = useSelector((state) => state.lectures)
+  const savedNotes = useSelector((state) => state.notes.items)
+  const bookmarks = useSelector((state) => state.bookmarks.items)
   const [speed, setSpeed] = useState('1')
   const [noteDraft, setNoteDraft] = useState('')
 
@@ -59,9 +61,12 @@ export default function LecturePlayerPage() {
   const activeIndex = Math.max(0, items.findIndex((item) => item.id === activeId))
   const lecture = items[activeIndex] ?? items[0]
 
+  const lectureNote = savedNotes.find((note) => note.entityType === 'lecture' && note.entityId === lecture?.id)
+  const isBookmarked = bookmarks.some((item) => item.type === 'lecture' && item.id === lecture?.id)
+
   useEffect(() => {
-    setNoteDraft(notes[lecture?.id] ?? '')
-  }, [lecture?.id, notes])
+    setNoteDraft(lectureNote?.content ?? '')
+  }, [lecture?.id, lectureNote?.content])
 
   useEffect(() => {
     const video = videoRef.current
@@ -96,7 +101,11 @@ export default function LecturePlayerPage() {
 
   const saveProgress = () => {
     const video = videoRef.current
-    if (video) dispatch(updateProgress({ lectureId: lecture.id, seconds: Math.floor(video.currentTime) }))
+    if (video) {
+      dispatch(updateProgress({ lectureId: lecture.id, seconds: Math.floor(video.currentTime) }))
+        .unwrap()
+        .catch((progressError) => showToast(progressError.message ?? 'Unable to save lecture progress.', 'error'))
+    }
   }
 
   const downloadAttachment = () => {
@@ -123,7 +132,20 @@ export default function LecturePlayerPage() {
                 style={{ width: '100%', height: '100%', display: 'block' }}
                 src={lecture.videoSource}
                 onPause={saveProgress}
-                onEnded={() => dispatch(toggleCompleted(lecture.id))}
+                onTimeUpdate={(event) => {
+                  const seconds = Math.floor(event.currentTarget.currentTime)
+                  if (Math.abs(seconds - lecture.seconds) >= 15) {
+                    dispatch(updateProgress({ lectureId: lecture.id, seconds }))
+                      .unwrap()
+                      .catch((progressError) => showToast(progressError.message ?? 'Unable to save lecture progress.', 'error'))
+                  }
+                }}
+                onEnded={() => {
+                  saveProgress()
+                  dispatch(toggleCompleted({ lectureId: lecture.id, completed: true }))
+                    .unwrap()
+                    .catch((progressError) => showToast(progressError.message ?? 'Unable to update lecture completion.', 'error'))
+                }}
                 onLoadedMetadata={(event) => {
                   event.currentTarget.playbackRate = Number(speed)
                   if (lecture.seconds) event.currentTarget.currentTime = lecture.seconds
@@ -168,11 +190,13 @@ export default function LecturePlayerPage() {
                 {[0.75, 1, 1.25, 1.5, 2].map((value) => <MenuItem key={value} value={String(value)}>{value}x</MenuItem>)}
               </Select>
               <IconButton
-                aria-label={lecture.bookmark ? 'Remove lecture bookmark' : 'Bookmark lecture'}
-                color={lecture.bookmark ? 'primary' : 'default'}
-                onClick={() => dispatch(toggleLectureBookmark(lecture.id))}
+                aria-label={isBookmarked ? 'Remove lecture bookmark' : 'Bookmark lecture'}
+                color={isBookmarked ? 'primary' : 'default'}
+                onClick={() => dispatch(toggleBookmark({ id: lecture.id, type: 'lecture', title: lecture.title }))
+                  .unwrap()
+                  .catch((bookmarkError) => showToast(bookmarkError.message ?? 'Unable to update bookmark.', 'error'))}
               >
-                {lecture.bookmark ? <BookmarkCheck /> : <Bookmark />}
+                {isBookmarked ? <BookmarkCheck /> : <Bookmark />}
               </IconButton>
               <IconButton aria-label="Download lecture attachment" onClick={downloadAttachment} disabled={!lecture.attachmentUrl}>
                 <Download />
@@ -180,7 +204,9 @@ export default function LecturePlayerPage() {
               <Button
                 variant={lecture.completed ? 'outlined' : 'contained'}
                 startIcon={<CheckCircle2 size={17} />}
-                onClick={() => dispatch(toggleCompleted(lecture.id))}
+                onClick={() => dispatch(toggleCompleted({ lectureId: lecture.id, completed: !lecture.completed }))
+                  .unwrap()
+                  .catch((progressError) => showToast(progressError.message ?? 'Unable to update lecture completion.', 'error'))}
               >
                 {lecture.completed ? 'Completed' : 'Mark complete'}
               </Button>
@@ -201,9 +227,19 @@ export default function LecturePlayerPage() {
             <Button
               variant="contained"
               sx={{ mt: 1.5 }}
+              disabled={!noteDraft.trim()}
               onClick={() => {
-                dispatch(saveLectureNote({ lectureId: lecture.id, note: noteDraft }))
-                showToast('Note saved successfully.')
+                const note = {
+                  ...(lectureNote ?? {}),
+                  title: lectureNote?.title ?? `${lecture.title} notes`,
+                  subject: lectureNote?.subject ?? lecture.module,
+                  content: noteDraft,
+                  entityType: 'lecture',
+                  entityId: lecture.id,
+                }
+                dispatch(saveNote(note)).unwrap()
+                  .then(() => showToast('Note saved successfully.'))
+                  .catch((noteError) => showToast(noteError.message ?? 'Unable to save note.', 'error'))
               }}
             >
               Save note
@@ -246,7 +282,8 @@ export default function LecturePlayerPage() {
                     <Typography variant="body2" fontWeight={800} noWrap>{item.title}</Typography>
                     <Typography variant="caption" color="text.secondary">{item.duration}</Typography>
                   </Box>
-                  {item.bookmark && <BookmarkCheck size={16} color="#4361ee" />}
+                  {bookmarks.some((bookmark) => bookmark.type === 'lecture' && bookmark.id === item.id)
+                    && <BookmarkCheck size={16} color="#4361ee" />}
                 </Stack>
               </Box>
             ))}

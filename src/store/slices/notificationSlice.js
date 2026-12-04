@@ -29,7 +29,13 @@ const notificationSlice = createSlice({
     loading: false,
     error: null,
   },
-  reducers: {},
+  reducers: {
+    clearNotifications(state) {
+      state.items = []
+      state.error = null
+      state.loading = false
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchNotifications.pending, (state) => {
@@ -63,3 +69,4 @@ const notificationSlice = createSlice({
 })
 
 export default notificationSlice.reducer
+export const { clearNotifications } = notificationSlice.actions
